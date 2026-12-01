@@ -1,0 +1,16 @@
+# Secret-free example. Merge this job into Prometheus's scrape_configs list.
+# Replace the target address and exporter endpoint for your network.
+- job_name: snmp-aruba-switch
+  metrics_path: /snmp
+  params:
+    auth: [aruba_operator] # Protected snmp_exporter auth profile; never put secrets here
+    module: [if_mib]       # Must expose the metrics required by the dashboard
+  static_configs:
+    - targets: [192.0.2.10] # Documentation-only address; replace with switch management IP
+  relabel_configs:
+    - source_labels: [__address__]
+      target_label: __param_target
+    - source_labels: [__param_target]
+      target_label: instance
+    - target_label: __address__
+      replacement: snmp-exporter.internal.example:9116
